@@ -1162,6 +1162,7 @@ internal class HidRuntime(
         HidKey.DPAD_RIGHT -> "right"
         HidKey.OK, HidKey.ENTER -> "enter"
         HidKey.DELETE -> "backspace"
+        HidKey.SPACE -> "space"
         HidKey.BACK -> "back"
         HidKey.HOME -> "home"
         HidKey.MENU -> "menu"

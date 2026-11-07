@@ -3,10 +3,6 @@ package dev.remopad.lab.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -239,8 +235,6 @@ internal fun FloatingBar(
     onConnectClick: () -> Unit,
     onRefreshDiscoverable: () -> Unit,
     onReleaseRetry: () -> Unit,
-    onVoiceDown: (() -> Unit)? = null,
-    onVoiceUp: (() -> Unit)? = null,
     onPickLink: (dev.remopad.lab.hid.LinkKind) -> Unit = {},
     onSpp: (String) -> Unit = {},
     onTcp: (String, Int) -> Unit = { _, _ -> },
@@ -381,27 +375,6 @@ internal fun FloatingBar(
                     }
                     .padding(horizontal = 6.dp, vertical = 4.dp),
             )
-            if (onVoiceDown != null && onVoiceUp != null) {
-                Text(
-                    "按住说话",
-                    color = RemoPadColors.ok,
-                    fontSize = 11.sp,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                awaitFirstDown()
-                                onVoiceDown()
-                                try {
-                                    waitForUpOrCancellation()
-                                } finally {
-                                    onVoiceUp()
-                                }
-                            }
-                        }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                )
-            }
             Text(
                 if (details) "收起详情" else "详情",
                 color = RemoPadColors.inkMuted,
