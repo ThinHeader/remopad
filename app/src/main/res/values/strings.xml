@@ -37,7 +37,7 @@
     <string name="btn_stop">停止 HID 服务</string>
     <string name="release_hint">同一时间只能有一个 HID 设备应用。请先关掉 Kontroller、蓝牙 HID 遥控，以及其它键盘或鼠标模拟器。更新后如果旧的 RemoPad 前台服务还占着 HID，这个按钮会先注销再重新注册。</string>
 
-    <string name="footnote_remote">方向和 OK 走键盘页。返回、主页、菜单、音量走消费页。电源发送消费页 Power（0x30）。语音会把识别结果打成键盘报告。自定义键不发送 HID。</string>
+    <string name="footnote_remote">方向、OK、删除和回车走键盘页。删除是 Backspace（0x2A），回车是 Enter（0x28）。返回、主页、菜单、音量走消费页。电源发送消费页 Power（0x30）。语音会把识别结果打成键盘报告。</string>
     <string name="footnote_keyboard">键盘是横屏 87 键 TKL：Esc、功能键、导航区和完整打字区，没有小键盘。Ctrl、Shift、Alt、Win 是修饰位。Caps Lock 是用法 0x39。</string>
 
     <string name="banner_notifications">通知被关掉了。前台服务通知被藏起来时，Android 可能在后台注销 HID。</string>

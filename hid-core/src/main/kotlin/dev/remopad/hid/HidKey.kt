@@ -126,13 +126,21 @@ enum class HidKey(
         "Voice",
         "not a HID usage",
     ),
-    CUSTOM(
-        UsagePage.CONSUMER,
-        usage = 0,
-        MappingConfidence.NOT_HID,
-        "自定义",
-        "Custom",
-        "not a HID usage",
+    DELETE(
+        UsagePage.KEYBOARD,
+        HidUsage.KEYBOARD_BACKSPACE,
+        MappingConfidence.PUBLISHED,
+        "删除",
+        "Delete",
+        "Keyboard DELETE (Backspace)",
+    ),
+    ENTER(
+        UsagePage.KEYBOARD,
+        HidUsage.KEYBOARD_ENTER,
+        MappingConfidence.PUBLISHED,
+        "回车",
+        "Enter",
+        "Keyboard Return (ENTER)",
     ),
 }
 

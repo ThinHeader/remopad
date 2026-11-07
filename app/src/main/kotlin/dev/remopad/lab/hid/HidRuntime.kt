@@ -1114,7 +1114,7 @@ internal class HidRuntime(
 
     private fun routeCompanionKey(key: HidKey, down: Boolean): Boolean {
         if (_state.value.link != LinkKind.COMPANION) return false
-        if (key == HidKey.VOICE || key == HidKey.CUSTOM) return false
+        if (key == HidKey.VOICE) return false
         if (!companionUp()) return true
         companion.sendKey(companionCode(key), if (down) "down" else "up", 0)
         return true
@@ -1160,7 +1160,8 @@ internal class HidRuntime(
         HidKey.DPAD_DOWN -> "down"
         HidKey.DPAD_LEFT -> "left"
         HidKey.DPAD_RIGHT -> "right"
-        HidKey.OK -> "enter"
+        HidKey.OK, HidKey.ENTER -> "enter"
+        HidKey.DELETE -> "backspace"
         HidKey.BACK -> "back"
         HidKey.HOME -> "home"
         HidKey.MENU -> "menu"

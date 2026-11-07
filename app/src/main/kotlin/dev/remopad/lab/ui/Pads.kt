@@ -63,10 +63,9 @@ internal fun RemotePad(
             RemoteButton(HidKey.VOLUME_UP, label = "音量 +", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
         }
         RemoteButton(HidKey.VOICE, label = "按住说话", modifier = Modifier.fillMaxWidth().height(54.dp), onDown = onDown, onUp = onUp)
-        Text("自定义", color = RemoPadColors.inkMuted, fontSize = 11.sp, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            RemoteButton(HidKey.CUSTOM, label = "自定义 1", modifier = Modifier.weight(1f), dashed = true, onDown = onDown, onUp = onUp)
-            RemoteButton(HidKey.CUSTOM, label = "自定义 2", modifier = Modifier.weight(1f), dashed = true, onDown = onDown, onUp = onUp)
+            RemoteButton(HidKey.DELETE, label = "删除", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+            RemoteButton(HidKey.ENTER, label = "回车", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
         }
     }
 }

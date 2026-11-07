@@ -13,6 +13,8 @@ class HidReportEncoderTest {
         assertKey(HidKey.DPAD_LEFT, HidReportEncoder.KEYBOARD_REPORT_ID, byteArrayOf(0, 0, 0x50, 0, 0, 0, 0, 0))
         assertKey(HidKey.DPAD_RIGHT, HidReportEncoder.KEYBOARD_REPORT_ID, byteArrayOf(0, 0, 0x4F, 0, 0, 0, 0, 0))
         assertKey(HidKey.OK, HidReportEncoder.KEYBOARD_REPORT_ID, byteArrayOf(0, 0, 0x28, 0, 0, 0, 0, 0))
+        assertKey(HidKey.DELETE, HidReportEncoder.KEYBOARD_REPORT_ID, byteArrayOf(0, 0, 0x2A, 0, 0, 0, 0, 0))
+        assertKey(HidKey.ENTER, HidReportEncoder.KEYBOARD_REPORT_ID, byteArrayOf(0, 0, 0x28, 0, 0, 0, 0, 0))
     }
 
     @Test

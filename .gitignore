@@ -8,6 +8,7 @@ captures/
 .cxx/
 *.apk
 *.ap_
+!releases/*.apk
 *.aab
 .DS_Store
 output-metadata.json
