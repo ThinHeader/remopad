@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RemoPad</string>
+    <string name="wordmark">RemoPad</string>
+    <string name="wordmark_sub">蓝牙 HID 实验</string>
+
+    <string name="mode_remote">遥控</string>
+    <string name="mode_keyboard">键盘</string>
+    <string name="mode_trackpad">触控板</string>
+    <string name="mode_hint">遥控是给小米 / Redmi 电视的主模式。键盘是标准 HID 键盘，电视、盒子、Windows 和 Mac 都能配。</string>
+    <string name="mode_switch_title">切换 HID 配置？</string>
+    <string name="mode_switch_body">切换只改界面。键盘、鼠标和遥控报告在同一份 HID 描述符里，名字都是 RemoPad，不会要求 Windows 删除后重配。若这台电脑是用旧版配对的，需要删除一次再添加 RemoPad。</string>
+    <string name="mode_switch_confirm">切换</string>
+    <string name="mode_switch_stay">留下</string>
+    <string name="visible_as">主机可能看到 %1$s</string>
+
+    <string name="latency_caption">延迟是本机从按下到 sendReport 返回的时间，目标小于 100 毫秒。不是电视画面上的延迟。</string>
+    <string name="latency_over">这次本机发送达到或超过 100 毫秒。数字仍然只表示手机这一侧。</string>
+
+    <string name="pairing_remote_title">和电视或盒子配对</string>
+    <string name="pairing_remote_body">让电视进入蓝牙配对，允许本机可被发现，然后选择卡片上的名字。这是公开的蓝牙 HID，不是官方小米遥控，应用也不能设置厂商号或产品号。</string>
+    <string name="pairing_keyboard_title">把键盘配到主机</string>
+    <string name="pairing_keyboard_body">键盘模式是标准 HID 键盘（用法页 0x07）。电视、盒子、Windows 或 Mac 都按添加蓝牙键盘来配。先让本机可被发现。如果这台手机以前配过，先在主机上删除再添加。</string>
+
+    <string name="btn_discoverable">允许被发现</string>
+    <string name="discoverable_needs_registration">HID 注册成功后才能被发现。</string>
+    <string name="discoverable_on">已可被发现 %1$d 秒。Windows 添加设备显示的是卡片上的适配器名，不是 HID 服务名，除非两者相同。</string>
+    <string name="discoverable_cancelled">没有点允许。Windows 的添加设备里不会出现这台手机。</string>
+
+    <string name="devices_title">已配对的主机</string>
+    <string name="devices_empty">还没有配对设备。请在电视、盒子或电脑上配对，同时本机要可被发现。配对完成后会出现在这里。</string>
+    <string name="devices_hint">选电视、盒子或电脑。如果它没有自己连上，点连接。</string>
+    <string name="btn_connect">连接</string>
+    <string name="btn_disconnect">断开 HID</string>
+    <string name="btn_bluetooth">打开蓝牙</string>
+    <string name="btn_retry">一键释放并重试</string>
+    <string name="btn_stop">停止 HID 服务</string>
+    <string name="release_hint">同一时间只能有一个 HID 设备应用。请先关掉 Kontroller、蓝牙 HID 遥控，以及其它键盘或鼠标模拟器。更新后如果旧的 RemoPad 前台服务还占着 HID，这个按钮会先注销再重新注册。</string>
+
+    <string name="footnote_remote">方向和 OK 走键盘页。返回、主页、菜单、音量走消费页。电源发送消费页 Power（0x30）。语音会把识别结果打成键盘报告。自定义键不发送 HID。</string>
+    <string name="footnote_keyboard">键盘是横屏 87 键 TKL：Esc、功能键、导航区和完整打字区，没有小键盘。Ctrl、Shift、Alt、Win 是修饰位。Caps Lock 是用法 0x39。</string>
+
+    <string name="banner_notifications">通知被关掉了。前台服务通知被藏起来时，Android 可能在后台注销 HID。</string>
+    <string name="banner_scan">附近设备权限被拒绝。RemoPad 不扫描位置。连接和广播权限足够注册和配对，但可能读不到是否可被发现。</string>
+
+    <string name="detail_registering">正在注册 HID…</string>
+    <string name="detail_connected">HID 已连上 %1$s。按键和语音会发到这台主机。</string>
+    <string name="detail_connecting">正在连接 HID…</string>
+    <string name="detail_waiting_host">HID 已注册，还没有主机。请在主机上配对，或连接已经配对的设备。</string>
+    <string name="detail_bt_off">蓝牙已关闭。</string>
+    <string name="detail_no_adapter">这台手机没有蓝牙适配器。</string>
+    <string name="detail_profile_missing">这台手机没有暴露 HID Device 配置文件。不少小米、Redmi、HyperOS 会去掉 BluetoothHidDevice。那种系统上 RemoPad 无法注册。</string>
+    <string name="detail_register_rejected">HID 注册被拒绝。系统同一时间只允许一个 HID 设备应用。可能是 Kontroller、蓝牙 HID 遥控，或更新前还没退出的 RemoPad 前台服务占着。点下面的「一键释放并重试」。</string>
+    <string name="detail_register_dropped">HID 被系统注销了。Android 把应用当成后台时会这样。前台服务就是为了避免这件事；如果仍发生，可能是系统停掉了服务。</string>
+    <string name="detail_no_host">还没有 HID 主机。按键不会发出去。</string>
+    <string name="detail_send_failed">sendReport 返回失败。主机可能已经断开 HID。</string>
+    <string name="detail_permission">缺少蓝牙权限，HID 无法保持注册。</string>
+    <string name="detail_connect_failed">连接被拒绝。请先注册成功，并确认主机已经配对。</string>
+    <string name="detail_voice">请先让状态变成「HID 已连接」，语音才会把识别结果打成键盘报告。</string>
+    <string name="detail_custom">自定义键还没有 HID 用法，不会发送报告。</string>
+    <string name="detail_classic_only">只连上了手机蓝牙，HID 没有激活。这不是可以打字的主机。请在主机删除「%2$s」后，等本机显示 HID 已注册再重新添加「%1$s」。绿色「HID 已连接」出现之前，按键和语音都不会进主机。</string>
+    <string name="detail_dictation_mode">触控板没有键盘报告。请切到键盘或遥控，并连上 HID 后再说。</string>
+
+    <string name="gate_title">把这台手机注册成 HID 设备</string>
+    <string name="gate_body">RemoPad 把手机注册成标准蓝牙遥控，也可以注册成键盘或鼠标。系统会先询问下面的权限。本应用没有网络权限，不会上传任何内容。</string>
+    <string name="perm_connect">蓝牙连接：发布 HID、列出已配对主机、发送报告。</string>
+    <string name="perm_advertise">蓝牙广播：可被发现时让电视、盒子或电脑看到这台手机。</string>
+    <string name="perm_scan">附近设备：Android 12 及以后和蓝牙放在一组。RemoPad 不读取位置。主机来找手机。</string>
+    <string name="perm_notifications">通知：让前台服务通知保持可见。应用只在后台时，系统会注销 HID。</string>
+    <string name="gate_grant">授予权限</string>
+    <string name="gate_denied">没有蓝牙连接和广播权限就无法注册。可以到系统设置里打开。</string>
+    <string name="gate_settings">打开应用设置</string>
+    <string name="waiting_service">正在启动 HID 服务…</string>
+
+    <string name="service_channel">HID 设备</string>
+    <string name="service_channel_desc">通知可见时，RemoPad 保持注册为蓝牙 HID 设备。</string>
+    <string name="service_title">RemoPad</string>
+    <string name="service_text">%1$s · %2$s</string>
+    <string name="service_why">Android 会注销被当成后台的 HID 应用。这条通知用来在离开界面后保持注册。</string>
+    <string name="service_stop">停止</string>
+</resources>

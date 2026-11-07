@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>RemoPad · UI 原型</title>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #141820;
+    --panel-2: #1a2030;
+    --border: #2a3344;
+    --text: #e8eef8;
+    --muted: #8b97ab;
+    --accent: #3d8bfd;
+    --accent-dim: #1e4a8c;
+    --ok: #2dd4a8;
+    --danger: #ff6b6b;
+    --voice: #7c5cff;
+    --chip: #222a3a;
+    --shadow: 0 8px 24px rgba(0,0,0,.45);
+    --radius: 18px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #050607;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    min-height: 100dvh;
+  }
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, #0e1218 0%, #0b0d10 40%, #090b0e 100%);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: max-width .2s ease;
+  }
+
+  /* —— Landscape shell when keyboard mode —— */
+  .phone.landscape {
+    max-width: 844px;
+    width: 100%;
+    min-height: 100dvh;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+  .phone.landscape .banner { display: none; }
+  .phone.landscape .topbar {
+    padding: 6px 12px 2px;
+  }
+  .phone.landscape .brand { font-size: 14px; }
+  .phone.landscape .mode-toggle button { padding: 5px 10px; font-size: 11px; }
+  .phone.landscape .status {
+    margin: 2px 10px 4px;
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .phone.landscape .connect-btn {
+    margin: 0 10px 4px;
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+  .phone.landscape .scenes {
+    padding: 0 10px 4px;
+    gap: 6px;
+  }
+  .phone.landscape .chip {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+  .phone.landscape .main {
+    padding: 0 8px calc(6px + var(--safe-b));
+    gap: 4px;
+    min-height: 0;
+  }
+  .phone.landscape .panel { gap: 4px; }
+  .phone.landscape .hint { padding: 0; font-size: 10px; }
+  .phone.landscape .kb-legend { font-size: 10px; }
+  .phone.landscape .tkl { gap: 2.5px; }
+  .phone.landscape .tkl-row { gap: 2.5px; }
+  .phone.landscape .tkl-gap.md { width: 8px; }
+  .phone.landscape .tkl-gap.lg { width: 14px; }
+  .phone.landscape .tkl .k { border-radius: 6px; }
+
+  .banner {
+    flex: 0 0 auto;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: .04em;
+    color: #c9a227;
+    background: rgba(201,162,39,.12);
+    border-bottom: 1px solid rgba(201,162,39,.25);
+    padding: 8px 12px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 8px;
+    flex: 0 0 auto;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: .02em;
+  }
+  .brand span { color: var(--accent); font-weight: 600; }
+  .mode-toggle {
+    display: flex;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .mode-toggle button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: .15s ease;
+  }
+  .mode-toggle button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .status {
+    margin: 4px 16px 12px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    flex: 0 0 auto;
+  }
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #666;
+    box-shadow: 0 0 0 3px rgba(102,102,102,.2);
+  }
+  .dot.on {
+    background: var(--ok);
+    box-shadow: 0 0 0 3px rgba(45,212,168,.2);
+  }
+  .latency {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .latency strong { color: var(--ok); font-weight: 600; }
+  .connect-btn {
+    margin: 0 16px 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .connect-btn.connected {
+    border-color: rgba(45,212,168,.4);
+    color: var(--ok);
+  }
+  .scenes {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 14px;
+    overflow-x: auto;
+    flex: 0 0 auto;
+  }
+  .chip {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--chip);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s ease;
+  }
+  .chip.active {
+    background: rgba(61,139,253,.18);
+    border-color: var(--accent);
+    color: #cfe2ff;
+  }
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px calc(18px + var(--safe-b));
+    gap: 14px;
+    min-height: 0;
+  }
+  .panel { display: none; flex-direction: column; gap: 14px; flex: 1; min-height: 0; }
+  .panel.active { display: flex; }
+
+  /* Remote */
+  .dpad-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .dpad {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, #1c2433 0%, #121722 70%, #0d1118 100%);
+    border: 1px solid var(--border);
+    position: relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), var(--shadow);
+  }
+  .dpad .arm {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    user-select: none;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    transition: transform .08s ease, color .08s;
+  }
+  .dpad .arm:active, .dpad .arm.pressed {
+    color: var(--accent);
+    transform: scale(.92);
+  }
+  .dpad .up { top: 10px; left: 50%; transform: translateX(-50%); width: 64px; height: 56px; }
+  .dpad .down { bottom: 10px; left: 50%; transform: translateX(-50%); width: 64px; height: 56px; }
+  .dpad .left { left: 10px; top: 50%; transform: translateY(-50%); width: 56px; height: 64px; }
+  .dpad .right { right: 10px; top: 50%; transform: translateY(-50%); width: 56px; height: 64px; }
+  .dpad .ok {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 78px; height: 78px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #2a3548, #151b28);
+    border: 1px solid #3a465c;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  }
+  .dpad .ok:active, .dpad .ok.pressed {
+    background: linear-gradient(160deg, var(--accent), var(--accent-dim));
+    border-color: var(--accent);
+  }
+
+  .row {
+    display: grid;
+    gap: 10px;
+  }
+  .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .row-2 { grid-template-columns: 1fr 1fr; }
+
+  .key {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, #1c2433, #141a26);
+    color: var(--text);
+    border-radius: 14px;
+    min-height: 48px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    transition: transform .08s ease, background .1s, border-color .1s;
+    user-select: none;
+  }
+  .key:active, .key.pressed {
+    transform: scale(.96);
+    background: linear-gradient(180deg, #243044, #1a2232);
+    border-color: #4a5a78;
+  }
+  .key.power { color: var(--danger); }
+  .key.voice {
+    background: linear-gradient(180deg, #2a2250, #1a1530);
+    border-color: #4d3d8c;
+    color: #cbb8ff;
+    min-height: 54px;
+    font-size: 14px;
+  }
+  .key.voice:active, .key.voice.pressed {
+    background: linear-gradient(180deg, var(--voice), #4a35b0);
+    color: #fff;
+  }
+  .key.custom {
+    border-style: dashed;
+    color: #a8b6cc;
+  }
+  .section-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin: 2px 2px -4px;
+  }
+
+  /* —— Landscape TKL keyboard —— */
+  .kb-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 2px;
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+  .kb-legend .badge {
+    border: 1px solid rgba(61,139,253,.45);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 10px;
+    color: #cfe2ff;
+    background: rgba(61,139,253,.14);
+    font-weight: 600;
+    letter-spacing: .02em;
+  }
+  .kb-board {
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    min-height: 0;
+    min-width: 0;
+    padding: 2px 0 0;
+  }
+  .tkl {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+    max-width: 820px;
+    height: 100%;
+    min-height: 0;
+    justify-content: space-between;
+  }
+  .tkl-row {
+    display: flex;
+    gap: 3px;
+    align-items: stretch;
+    flex: 1;
+    min-height: 0;
+  }
+  .tkl-gap {
+    flex: 0 0 auto;
+    width: 8px;
+  }
+  .tkl-gap.sm { width: 4px; }
+  .tkl-gap.md { width: 10px; }
+  .tkl-gap.lg { width: 16px; }
+  .tkl .k {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, #1c2433, #141a26);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 0 2px;
+    font-size: clamp(10px, 1.35vw, 13px);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    transition: transform .08s ease, background .1s, border-color .1s;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+    text-align: center;
+    white-space: pre-line;
+    flex: 1 1 0;
+    min-width: 0;
+    height: auto;
+  }
+  .tkl .k:active, .tkl .k.pressed {
+    transform: scale(.94);
+    background: linear-gradient(180deg, #243044, #1a2232);
+    border-color: #4a5a78;
+    color: #cfe2ff;
+  }
+  /* relative widths via flex-grow */
+  .tkl .k.u1 { flex: 1 1 0; }
+  .tkl .k.u125 { flex: 1.25 1 0; font-size: clamp(9px, 1.15vw, 11px); }
+  .tkl .k.u15 { flex: 1.5 1 0; font-size: clamp(9px, 1.15vw, 11px); }
+  .tkl .k.u175 { flex: 1.75 1 0; font-size: clamp(9px, 1.15vw, 11px); }
+  .tkl .k.u2 { flex: 2 1 0; font-size: clamp(9px, 1.15vw, 11px); }
+  .tkl .k.u225 { flex: 2.25 1 0; font-size: clamp(9px, 1.15vw, 11px); }
+  .tkl .k.u275 { flex: 2.75 1 0; font-size: clamp(9px, 1.15vw, 11px); }
+  .tkl .k.u625 { flex: 6.25 1 0; }
+  .tkl .k.mod {
+    background: linear-gradient(180deg, #182030, #101620);
+    color: #b8c4d8;
+    font-size: clamp(9px, 1.15vw, 11px);
+  }
+  .tkl .k.fn {
+    font-size: clamp(9px, 1.2vw, 12px);
+    color: #a8b6cc;
+  }
+  .tkl .k.ghost {
+    visibility: hidden;
+    pointer-events: none;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .tkl-spacer {
+    flex: 0 0 4px;
+    height: 4px;
+  }
+
+  /* Portrait-narrow fallback: if somehow still narrow, hint to rotate */
+  .orient-hint {
+    display: none;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #cfe2ff;
+    background: rgba(61,139,253,.12);
+    border: 1px dashed rgba(61,139,253,.4);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 8px 0;
+  }
+  .phone.landscape.narrow .orient-hint { display: block; }
+  .phone.landscape.narrow .kb-board { display: none; }
+
+
+  /* —— Trackpad (Magic Trackpad–style) —— */
+  .tp-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 2px;
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+  .tp-legend .badge {
+    border: 1px solid rgba(124,92,255,.45);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 10px;
+    color: #ddd0ff;
+    background: rgba(124,92,255,.14);
+    font-weight: 600;
+    letter-spacing: .02em;
+  }
+  .tp-body {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    min-height: 0;
+    min-width: 0;
+    align-items: stretch;
+  }
+  .tp-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+  }
+  .tp-pad {
+    flex: 1;
+    position: relative;
+    border-radius: 22px;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(61,139,253,.10) 0%, transparent 55%),
+      linear-gradient(165deg, #1a2230 0%, #121822 55%, #0e131c 100%);
+    border: 1px solid #2e3a50;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), var(--shadow);
+    touch-action: none;
+    overflow: hidden;
+    cursor: crosshair;
+    min-height: 140px;
+  }
+  .tp-pad.dragging {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(61,139,253,.35), var(--shadow);
+  }
+  .tp-hints {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    pointer-events: none;
+    opacity: .55;
+    transition: opacity .2s;
+  }
+  .tp-pad.dragging .tp-hints,
+  .tp-pad.has-moved .tp-hints { opacity: .18; }
+  .tp-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #a8b6cc;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tp-fingers {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .tp-finger {
+    width: 22px;
+    height: 28px;
+    border-radius: 11px;
+    border: 2px solid rgba(168,182,204,.55);
+    background: rgba(168,182,204,.12);
+  }
+  .tp-finger.two { width: 18px; height: 24px; }
+  .tp-cursor {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: rgba(61,139,253,.85);
+    box-shadow: 0 0 0 3px rgba(61,139,253,.25), 0 2px 8px rgba(0,0,0,.4);
+    pointer-events: none;
+    opacity: 0;
+    left: 50%;
+    top: 50%;
+    transition: opacity .12s;
+    z-index: 2;
+  }
+  .tp-cursor.visible { opacity: 1; }
+  .tp-ripple {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    border-radius: 50%;
+    border: 2px solid rgba(61,139,253,.6);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 1;
+  }
+  .tp-clicks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .tp-click {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, #1c2433, #141a26);
+    color: var(--text);
+    border-radius: 12px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    transition: transform .08s ease, background .1s, border-color .1s;
+    user-select: none;
+  }
+  .tp-click:active, .tp-click.pressed {
+    transform: scale(.97);
+    background: linear-gradient(180deg, #243044, #1a2232);
+    border-color: #4a5a78;
+    color: #cfe2ff;
+  }
+  .tp-scroll {
+    flex: 0 0 36px;
+    width: 36px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #1a2230, #121822);
+    border: 1px solid var(--border);
+    position: relative;
+    touch-action: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    user-select: none;
+    overflow: hidden;
+  }
+  .tp-scroll .scroll-label {
+    writing-mode: vertical-rl;
+    letter-spacing: .12em;
+    font-size: 10px;
+    color: #8b97ab;
+    opacity: .85;
+  }
+  .tp-scroll.dragging {
+    border-color: var(--voice);
+    color: #cbb8ff;
+  }
+  .tp-scroll-thumb {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(124,92,255,.35);
+    border: 1px solid rgba(124,92,255,.5);
+    top: 40%;
+    pointer-events: none;
+    transition: top .05s linear;
+  }
+  .phone.landscape .tp-pad { min-height: 0; border-radius: 18px; }
+  .phone.landscape .tp-click { min-height: 36px; font-size: 12px; border-radius: 10px; }
+  .phone.landscape .tp-scroll { flex-basis: 32px; width: 32px; }
+  .phone.landscape.narrow .tp-body { display: none; }
+  .phone.landscape.narrow .orient-hint.tp-orient { display: block; }
+
+  /* Mode toggle: three pills — slightly tighter padding */
+  .mode-toggle button { padding: 6px 10px; }
+  .phone.landscape .mode-toggle button { padding: 5px 8px; font-size: 10px; }
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: calc(16px + var(--safe-b));
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(20,24,32,.92);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: .18s ease;
+    white-space: nowrap;
+    z-index: 20;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 8px 0;
+    flex: 0 0 auto;
+  }
+
+  /* Desktop preview: when viewport is wide, landscape fills nicely */
+  @media (min-width: 700px) {
+    body.wide-mode {
+      align-items: center;
+      background: #030405;
+    }
+    body.wide-mode .phone.landscape {
+      min-height: min(100dvh, 420px);
+      height: min(100dvh, 420px);
+      border-radius: 16px;
+      border: 1px solid #1a2030;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="phone" id="app">
+    <div class="banner">UI 原型 · 无真实蓝牙</div>
+    <div class="topbar">
+      <div class="brand">Remo<span>Pad</span></div>
+      <div class="mode-toggle" role="tablist">
+        <button type="button" class="active" data-mode="remote" id="btnRemote">遥控</button>
+        <button type="button" data-mode="keyboard" id="btnKeyboard">键盘</button>
+        <button type="button" data-mode="trackpad" id="btnTrackpad">触控板</button>
+      </div>
+    </div>
+
+    <div class="status" id="statusBar">
+      <div class="status-left">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">蓝牙未连接</span>
+      </div>
+      <div class="latency">延迟 <strong id="latencyVal">—</strong></div>
+    </div>
+    <button type="button" class="connect-btn" id="connectBtn">模拟连接主机</button>
+
+    <div class="scenes" id="scenes" aria-label="场景模式">
+      <button type="button" class="chip active" data-scene="电视">电视</button>
+      <button type="button" class="chip" data-scene="抖音">抖音</button>
+      <button type="button" class="chip" data-scene="AI">AI</button>
+    </div>
+
+    <div class="main">
+      <!-- Remote -->
+      <div class="panel active" id="panelRemote">
+        <div class="dpad-wrap">
+          <div class="dpad">
+            <button type="button" class="arm up" data-key="上">▲</button>
+            <button type="button" class="arm left" data-key="左">◀</button>
+            <button type="button" class="arm right" data-key="右">▶</button>
+            <button type="button" class="arm down" data-key="下">▼</button>
+            <button type="button" class="ok" data-key="确认">OK</button>
+          </div>
+        </div>
+
+        <div class="row row-3">
+          <button type="button" class="key" data-key="返回">返回</button>
+          <button type="button" class="key" data-key="主页">主页</button>
+          <button type="button" class="key" data-key="菜单">菜单</button>
+        </div>
+
+        <div class="row row-3">
+          <button type="button" class="key" data-key="音量−">音量 −</button>
+          <button type="button" class="key power" data-key="电源">电源</button>
+          <button type="button" class="key" data-key="音量+">音量 +</button>
+        </div>
+
+        <button type="button" class="key voice" data-key="语音">🎙 语音</button>
+
+        <div class="section-label">自定义</div>
+        <div class="row row-2">
+          <button type="button" class="key custom" data-key="自定义 1">自定义 1</button>
+          <button type="button" class="key custom" data-key="自定义 2">自定义 2</button>
+        </div>
+        <p class="hint">场景芯片切换整套映射 · 本页仅演示交互</p>
+      </div>
+
+      <!-- Keyboard TKL 87 — landscape -->
+      <div class="panel" id="panelKeyboard">
+        <div class="kb-legend">
+          <span>PC 87 键 · TKL · 横屏</span>
+          <span class="badge" id="kbBadge">请横持手机</span>
+        </div>
+        <div class="orient-hint">请将手机横过来以使用完整 87 键键盘</div>
+        <div class="kb-board" id="kbBoard">
+          <div class="tkl" id="tkl"></div>
+        </div>
+        <p class="hint">通用 HID 键盘 · 电视 / 盒子 / 电脑 · 无小键盘</p>
+      </div>
+
+      <!-- Trackpad — landscape -->
+      <div class="panel" id="panelTrackpad">
+        <div class="tp-legend">
+          <span>妙控板风格 · 鼠标指针 · 横屏</span>
+          <span class="badge" id="tpBadge">请横持手机</span>
+        </div>
+        <div class="orient-hint tp-orient">请将手机横过来以使用触控板</div>
+        <div class="tp-body" id="tpBody">
+          <div class="tp-main">
+            <div class="tp-pad" id="tpPad" aria-label="触控板滑动区域">
+              <div class="tp-hints" id="tpHints">
+                <div class="tp-hint">
+                  <div class="tp-fingers"><span class="tp-finger"></span></div>
+                  <span>单指移动</span>
+                </div>
+                <div class="tp-hint">
+                  <div class="tp-fingers">
+                    <span class="tp-finger two"></span>
+                    <span class="tp-finger two"></span>
+                  </div>
+                  <span>双指滚动</span>
+                </div>
+              </div>
+              <div class="tp-cursor" id="tpCursor"></div>
+              <div class="tp-ripple" id="tpRipple"></div>
+            </div>
+            <div class="tp-clicks">
+              <button type="button" class="tp-click" data-key="鼠标左键" id="tpLeft">左键</button>
+              <button type="button" class="tp-click" data-key="鼠标右键" id="tpRight">右键</button>
+            </div>
+          </div>
+          <div class="tp-scroll" id="tpScroll" aria-label="滚动条">
+            <span>▲</span>
+            <span class="scroll-label">滚动</span>
+            <span>▼</span>
+            <div class="tp-scroll-thumb" id="tpScrollThumb"></div>
+          </div>
+        </div>
+        <p class="hint">通用 HID 鼠标 · 电视 / 盒子 / 电脑 · 单指移动 · 双指滚动</p>
+      </div>
+
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+<script>
+(function () {
+  const app = document.getElementById('app');
+  const connDot = document.getElementById('connDot');
+  const connText = document.getElementById('connText');
+  const latencyVal = document.getElementById('latencyVal');
+  const connectBtn = document.getElementById('connectBtn');
+  const toast = document.getElementById('toast');
+  const panelRemote = document.getElementById('panelRemote');
+  const panelKeyboard = document.getElementById('panelKeyboard');
+  const panelTrackpad = document.getElementById('panelTrackpad');
+  const btnRemote = document.getElementById('btnRemote');
+  const btnKeyboard = document.getElementById('btnKeyboard');
+  const btnTrackpad = document.getElementById('btnTrackpad');
+  const scenes = document.getElementById('scenes');
+  const tpPad = document.getElementById('tpPad');
+  const tpCursor = document.getElementById('tpCursor');
+  const tpRipple = document.getElementById('tpRipple');
+  const tpScroll = document.getElementById('tpScroll');
+  const tpScrollThumb = document.getElementById('tpScrollThumb');
+
+  let connected = false;
+  let toastTimer = null;
+  let currentMode = 'remote';
+
+  function setConnected(on) {
+    connected = on;
+    connDot.classList.toggle('on', on);
+    connText.textContent = on ? '蓝牙已连接' : '蓝牙未连接';
+    connectBtn.textContent = on ? '断开模拟连接' : '模拟连接主机';
+    connectBtn.classList.toggle('connected', on);
+    if (!on) latencyVal.textContent = '—';
+    else latencyVal.textContent = randLatency() + ' ms';
+  }
+
+  function randLatency() {
+    return Math.floor(8 + Math.random() * 33);
+  }
+
+  function showToast(name) {
+    const ms = randLatency();
+    if (connected) latencyVal.textContent = ms + ' ms';
+    toast.textContent = name + (connected ? ' · ' + ms + ' ms' : ' · 未连接');
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 700);
+  }
+
+  function pressVisual(el) {
+    el.classList.add('pressed');
+    setTimeout(function () { el.classList.remove('pressed'); }, 120);
+  }
+
+  function onKeyEl(el) {
+    const name = el.getAttribute('data-key');
+    if (!name) return;
+    pressVisual(el);
+    showToast(name);
+  }
+
+  app.addEventListener('pointerdown', function (e) {
+    const el = e.target.closest('[data-key]');
+    if (!el) return;
+    e.preventDefault();
+    onKeyEl(el);
+  });
+
+  connectBtn.addEventListener('click', function () {
+    setConnected(!connected);
+  });
+
+  function isWideMode() {
+    return currentMode === 'keyboard' || currentMode === 'trackpad';
+  }
+
+  function checkNarrow() {
+    if (!isWideMode()) {
+      app.classList.remove('narrow');
+      return;
+    }
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const narrow = w < 640 || (w < h && w < 700);
+    app.classList.toggle('narrow', narrow);
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    const wide = isWideMode();
+    btnRemote.classList.toggle('active', mode === 'remote');
+    btnKeyboard.classList.toggle('active', mode === 'keyboard');
+    btnTrackpad.classList.toggle('active', mode === 'trackpad');
+    panelRemote.classList.toggle('active', mode === 'remote');
+    panelKeyboard.classList.toggle('active', mode === 'keyboard');
+    panelTrackpad.classList.toggle('active', mode === 'trackpad');
+    app.classList.toggle('landscape', wide);
+    document.body.classList.toggle('wide-mode', wide);
+    document.body.classList.toggle('kb-mode', mode === 'keyboard');
+    checkNarrow();
+  }
+
+  btnRemote.addEventListener('click', function () { setMode('remote'); });
+  btnKeyboard.addEventListener('click', function () { setMode('keyboard'); });
+  btnTrackpad.addEventListener('click', function () { setMode('trackpad'); });
+
+  window.addEventListener('resize', checkNarrow);
+  window.addEventListener('orientationchange', checkNarrow);
+
+  scenes.addEventListener('click', function (e) {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    scenes.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+    chip.classList.add('active');
+    showToast('场景 · ' + chip.getAttribute('data-scene'));
+  });
+
+  // —— Build TKL 87-key layout ——
+  function key(label, name, cls) {
+    return { label: label, key: name || label, cls: cls || 'u1' };
+  }
+  function gap(size) {
+    return { gap: size || 'md' };
+  }
+
+  function appendKey(rowEl, item) {
+    if (item.gap) {
+      const g = document.createElement('span');
+      g.className = 'tkl-gap ' + item.gap;
+      rowEl.appendChild(g);
+      return;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'k ' + (item.cls || 'u1');
+    btn.textContent = item.label;
+    btn.setAttribute('data-key', item.key);
+    rowEl.appendChild(btn);
+  }
+
+  function makeRow(items) {
+    const row = document.createElement('div');
+    row.className = 'tkl-row';
+    items.forEach(function (item) { appendKey(row, item); });
+    return row;
+  }
+
+  const tkl = document.getElementById('tkl');
+
+  // Row 0: Esc + F1–F12 + PrtSc / ScrLk / Pause
+  tkl.appendChild(makeRow([
+    key('Esc', 'Esc', 'u1 fn'),
+    gap('lg'),
+    key('F1', 'F1', 'u1 fn'),
+    key('F2', 'F2', 'u1 fn'),
+    key('F3', 'F3', 'u1 fn'),
+    key('F4', 'F4', 'u1 fn'),
+    gap('md'),
+    key('F5', 'F5', 'u1 fn'),
+    key('F6', 'F6', 'u1 fn'),
+    key('F7', 'F7', 'u1 fn'),
+    key('F8', 'F8', 'u1 fn'),
+    gap('md'),
+    key('F9', 'F9', 'u1 fn'),
+    key('F10', 'F10', 'u1 fn'),
+    key('F11', 'F11', 'u1 fn'),
+    key('F12', 'F12', 'u1 fn'),
+    gap('md'),
+    key('PrtSc', 'PrintScreen', 'u125 fn'),
+    key('ScrLk', 'ScrollLock', 'u125 fn'),
+    key('Pause', 'Pause', 'u125 fn')
+  ]));
+
+  const spacer = document.createElement('div');
+  spacer.className = 'tkl-spacer';
+  tkl.appendChild(spacer);
+
+  // Row 1: ` 1-0 - = Backspace | Ins Home PgUp
+  tkl.appendChild(makeRow([
+    key('~\n`', '`', 'u1'),
+    key('!\n1', '1', 'u1'),
+    key('@\n2', '2', 'u1'),
+    key('#\n3', '3', 'u1'),
+    key('$\n4', '4', 'u1'),
+    key('%\n5', '5', 'u1'),
+    key('^\n6', '6', 'u1'),
+    key('&\n7', '7', 'u1'),
+    key('*\n8', '8', 'u1'),
+    key('(\n9', '9', 'u1'),
+    key(')\n0', '0', 'u1'),
+    key('_\n-', '-', 'u1'),
+    key('+\n=', '=', 'u1'),
+    key('Backspace', 'Backspace', 'u2 mod'),
+    gap('md'),
+    key('Ins', 'Insert', 'u1 mod'),
+    key('Home', 'Home', 'u1 mod'),
+    key('PgUp', 'PageUp', 'u1 mod')
+  ]));
+
+  // Row 2: Tab Q…P [ ] \ | Del End PgDn
+  tkl.appendChild(makeRow([
+    key('Tab', 'Tab', 'u15 mod'),
+    key('Q', 'Q', 'u1'),
+    key('W', 'W', 'u1'),
+    key('E', 'E', 'u1'),
+    key('R', 'R', 'u1'),
+    key('T', 'T', 'u1'),
+    key('Y', 'Y', 'u1'),
+    key('U', 'U', 'u1'),
+    key('I', 'I', 'u1'),
+    key('O', 'O', 'u1'),
+    key('P', 'P', 'u1'),
+    key('{\n[', '[', 'u1'),
+    key('}\n]', ']', 'u1'),
+    key('|\n\\', '\\', 'u15'),
+    gap('md'),
+    key('Del', 'Delete', 'u1 mod'),
+    key('End', 'End', 'u1 mod'),
+    key('PgDn', 'PageDown', 'u1 mod')
+  ]));
+
+  // Row 3: Caps A…L ; ' Enter  (+ spacer for nav align)
+  tkl.appendChild(makeRow([
+    key('Caps', 'CapsLock', 'u175 mod'),
+    key('A', 'A', 'u1'),
+    key('S', 'S', 'u1'),
+    key('D', 'D', 'u1'),
+    key('F', 'F', 'u1'),
+    key('G', 'G', 'u1'),
+    key('H', 'H', 'u1'),
+    key('J', 'J', 'u1'),
+    key('K', 'K', 'u1'),
+    key('L', 'L', 'u1'),
+    key(':\n;', ';', 'u1'),
+    key('"\n\'', "'", 'u1'),
+    key('Enter', 'Enter', 'u225 mod'),
+    gap('md'),
+    key('', '', 'u1 ghost'),
+    key('', '', 'u1 ghost'),
+    key('', '', 'u1 ghost')
+  ]));
+
+  // Row 4: LShift Z…/ RShift | ↑
+  tkl.appendChild(makeRow([
+    key('Shift', 'LShift', 'u225 mod'),
+    key('Z', 'Z', 'u1'),
+    key('X', 'X', 'u1'),
+    key('C', 'C', 'u1'),
+    key('V', 'V', 'u1'),
+    key('B', 'B', 'u1'),
+    key('N', 'N', 'u1'),
+    key('M', 'M', 'u1'),
+    key('<\n,', ',', 'u1'),
+    key('>\n.', '.', 'u1'),
+    key('?\n/', '/', 'u1'),
+    key('Shift', 'RShift', 'u275 mod'),
+    gap('md'),
+    key('', '', 'u1 ghost'),
+    key('▲', '上', 'u1'),
+    key('', '', 'u1 ghost')
+  ]));
+
+  // Row 5: Ctrl Win Alt Space Alt Win Menu Ctrl | ← ↓ →
+  tkl.appendChild(makeRow([
+    key('Ctrl', 'LCtrl', 'u125 mod'),
+    key('Win', 'LWin', 'u125 mod'),
+    key('Alt', 'LAlt', 'u125 mod'),
+    key('Space', '空格', 'u625'),
+    key('Alt', 'RAlt', 'u125 mod'),
+    key('Win', 'RWin', 'u125 mod'),
+    key('Menu', 'Menu', 'u125 mod'),
+    key('Ctrl', 'RCtrl', 'u125 mod'),
+    gap('md'),
+    key('◀', '左', 'u1'),
+    key('▼', '下', 'u1'),
+    key('▶', '右', 'u1')
+  ]));
+
+
+  // —— Trackpad pointer mock ——
+  let tpPointerId = null;
+  let tpLastX = 0, tpLastY = 0;
+  let tpAccDx = 0, tpAccDy = 0;
+  let tpMoved = false;
+  let tpDeltaTimer = null;
+
+  function placeCursor(x, y) {
+    const rect = tpPad.getBoundingClientRect();
+    const cx = Math.max(8, Math.min(rect.width - 8, x - rect.left));
+    const cy = Math.max(8, Math.min(rect.height - 8, y - rect.top));
+    tpCursor.style.left = cx + 'px';
+    tpCursor.style.top = cy + 'px';
+    tpCursor.classList.add('visible');
+  }
+
+  function flashRipple(x, y) {
+    const rect = tpPad.getBoundingClientRect();
+    tpRipple.style.left = (x - rect.left) + 'px';
+    tpRipple.style.top = (y - rect.top) + 'px';
+    tpRipple.style.opacity = '1';
+    tpRipple.style.transform = 'scale(0.6)';
+    tpRipple.style.transition = 'none';
+    requestAnimationFrame(function () {
+      tpRipple.style.transition = 'transform .35s ease, opacity .35s ease';
+      tpRipple.style.transform = 'scale(2.2)';
+      tpRipple.style.opacity = '0';
+    });
+  }
+
+  function showDeltaToast() {
+    const dx = Math.round(tpAccDx);
+    const dy = Math.round(tpAccDy);
+    const ms = randLatency();
+    if (connected) latencyVal.textContent = ms + ' ms';
+    const sign = function (n) { return (n >= 0 ? '+' : '') + n; };
+    toast.textContent = '指针 Δx ' + sign(dx) + '  Δy ' + sign(dy) + (connected ? ' · ' + ms + ' ms' : ' · 未连接');
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 650);
+    tpAccDx = 0;
+    tpAccDy = 0;
+  }
+
+  tpPad.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    tpPointerId = e.pointerId;
+    tpLastX = e.clientX;
+    tpLastY = e.clientY;
+    tpAccDx = 0;
+    tpAccDy = 0;
+    tpMoved = false;
+    tpPad.classList.add('dragging');
+    tpPad.setPointerCapture(e.pointerId);
+    placeCursor(e.clientX, e.clientY);
+  });
+
+  tpPad.addEventListener('pointermove', function (e) {
+    if (tpPointerId !== e.pointerId) return;
+    e.preventDefault();
+    const dx = e.clientX - tpLastX;
+    const dy = e.clientY - tpLastY;
+    tpLastX = e.clientX;
+    tpLastY = e.clientY;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+    tpMoved = true;
+    tpPad.classList.add('has-moved');
+    tpAccDx += dx;
+    tpAccDy += dy;
+    placeCursor(e.clientX, e.clientY);
+    clearTimeout(tpDeltaTimer);
+    tpDeltaTimer = setTimeout(showDeltaToast, 80);
+  });
+
+  function endPad(e) {
+    if (tpPointerId !== e.pointerId) return;
+    tpPointerId = null;
+    tpPad.classList.remove('dragging');
+    clearTimeout(tpDeltaTimer);
+    if (tpMoved) {
+      if (Math.abs(tpAccDx) > 0.5 || Math.abs(tpAccDy) > 0.5) showDeltaToast();
+    } else {
+      flashRipple(e.clientX, e.clientY);
+      showToast('触控板轻点 · 左键');
+    }
+  }
+  tpPad.addEventListener('pointerup', endPad);
+  tpPad.addEventListener('pointercancel', endPad);
+
+  // Scroll strip
+  let scrollId = null;
+  let scrollLastY = 0;
+  tpScroll.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    scrollId = e.pointerId;
+    scrollLastY = e.clientY;
+    tpScroll.classList.add('dragging');
+    tpScroll.setPointerCapture(e.pointerId);
+  });
+  tpScroll.addEventListener('pointermove', function (e) {
+    if (scrollId !== e.pointerId) return;
+    e.preventDefault();
+    const dy = e.clientY - scrollLastY;
+    scrollLastY = e.clientY;
+    const rect = tpScroll.getBoundingClientRect();
+    let top = e.clientY - rect.top - 14;
+    top = Math.max(8, Math.min(rect.height - 36, top));
+    tpScrollThumb.style.top = top + 'px';
+    if (Math.abs(dy) < 1) return;
+    const dir = dy > 0 ? '下滚' : '上滚';
+    const ms = randLatency();
+    if (connected) latencyVal.textContent = ms + ' ms';
+    toast.textContent = '滚轮 ' + dir + ' · Δ' + Math.round(Math.abs(dy)) + (connected ? ' · ' + ms + ' ms' : ' · 未连接');
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 500);
+  });
+  function endScroll(e) {
+    if (scrollId !== e.pointerId) return;
+    scrollId = null;
+    tpScroll.classList.remove('dragging');
+  }
+  tpScroll.addEventListener('pointerup', endScroll);
+  tpScroll.addEventListener('pointercancel', endScroll);
+
+  // Auto-open mode from ?mode= for screenshot
+  const params = new URLSearchParams(location.search);
+  const m = params.get('mode');
+  if (m === 'keyboard' || m === 'trackpad' || m === 'remote') {
+    setMode(m);
+  }
+})();
+</script>
+</body>
+</html>

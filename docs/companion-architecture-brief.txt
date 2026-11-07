@@ -1,0 +1,9 @@
+RemoPad 改「手机 App + 电脑助手」：手机只管 UI/触控/麦克风，PC 负责注入键鼠与上屏文本。
+传输：蓝牙优先——主用 Classic BT SPP/RFCOMM，次选 BLE GATT；同网 TCP/WebSocket 仅扫码回退。
+协议：长度前缀 JSON（key/mouse/text/voice/hb/mode）；切模式不断开会话。
+Win 先做（C#/.NET 托盘 + SendInput，一般无需辅助功能）；Mac 后期同协议用 CGEvent。
+语音 MVP：手机只采音→蓝牙流到 PC ASR 上屏；不走手机 SpeechRecognizer；不做小米 ATVV 逆向。
+手机顶栏改可折叠/隐藏，把空间还给遥控键区。
+TV 旧 HID 路径可选保留；连电脑走 Companion，避免 HID 互抢。
+一周 MVP：SPP+LAN 回退、三模式、ASR 上屏、<100ms 按键目标。
+详情：docs/companion-architecture.md

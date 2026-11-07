@@ -1,0 +1,22 @@
+*.iml
+.gradle/
+.idea/
+local.properties
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.ap_
+*.aab
+.DS_Store
+output-metadata.json
+uploads/
+agent-tools/
+desktop/**/bin/
+desktop/**/obj/
+artifacts/
+**/publish/
+# Offline Vosk models are downloaded on the Windows PC. Do not commit them.
+**/vosk-model*/
+**/models/vosk-model*/
