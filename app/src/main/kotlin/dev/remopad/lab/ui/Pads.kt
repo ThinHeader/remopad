@@ -49,31 +49,34 @@ internal fun RemotePad(
     onUp: (HidKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        CircularDpad(onDown, onUp)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            RemoteButton(HidKey.BACK, label = "返回", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
-            RemoteButton(HidKey.HOME, label = "主页", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
-            RemoteButton(HidKey.MENU, label = "菜单", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            RemoteButton(HidKey.VOLUME_DOWN, label = "音量 −", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
-            RemoteButton(HidKey.POWER, label = "电源", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
-            RemoteButton(HidKey.VOLUME_UP, label = "音量 +", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+    Box(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CircularDpad(onDown, onUp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                RemoteButton(HidKey.BACK, label = "返回", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+                RemoteButton(HidKey.HOME, label = "主页", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+                RemoteButton(HidKey.MENU, label = "菜单", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                RemoteButton(HidKey.VOLUME_DOWN, label = "音量 −", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+                RemoteButton(HidKey.POWER, label = "电源", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+                RemoteButton(HidKey.VOLUME_UP, label = "音量 +", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                RemoteButton(HidKey.DELETE, label = "删除", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+                RemoteButton(HidKey.ENTER, label = "回车", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+                RemoteButton(HidKey.SPACE, label = "空格", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+            }
         }
         HoldToTalk(
             onDown = { onDown(HidKey.VOICE) },
             onUp = { onUp(HidKey.VOICE) },
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            RemoteButton(HidKey.DELETE, label = "删除", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
-            RemoteButton(HidKey.ENTER, label = "回车", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
-            RemoteButton(HidKey.SPACE, label = "空格", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
-        }
     }
 }
 

@@ -74,11 +74,8 @@ internal fun TrackpadScreen(
             onSpp = link.onSpp,
             onTcp = link.onTcp,
             onDropCompanion = link.onDropCompanion,
-        )
-        HoldToTalk(
-            onDown = onVoiceDown,
-            onUp = onVoiceUp,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
+            onVoiceDown = onVoiceDown,
+            onVoiceUp = onVoiceUp,
         )
         if (LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
             Text("请横持手机", color = RemoPadColors.ok, fontSize = 11.sp)
