@@ -239,6 +239,8 @@ internal fun FloatingBar(
     onSpp: (String) -> Unit = {},
     onTcp: (String, Int) -> Unit = { _, _ -> },
     onDropCompanion: () -> Unit = {},
+    onVoiceDown: (() -> Unit)? = null,
+    onVoiceUp: (() -> Unit)? = null,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember {
@@ -288,22 +290,28 @@ internal fun FloatingBar(
     }
     if (collapsed) {
         Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(99.dp))
-                .background(RemoPadColors.slab)
-                .clickable { setCollapsed(false) }
-                .padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(modeLabel, color = RemoPadColors.ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            Box(
+            Row(
                 modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(dot),
-            )
-            Text("▾", color = RemoPadColors.inkMuted, fontSize = 12.sp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(RemoPadColors.slab)
+                    .clickable { setCollapsed(false) }
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(modeLabel, color = RemoPadColors.ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(dot),
+                )
+                Text("▾", color = RemoPadColors.inkMuted, fontSize = 12.sp)
+            }
+            BarMic(onVoiceDown, onVoiceUp)
         }
         return
     }
@@ -391,6 +399,7 @@ internal fun FloatingBar(
                     .clickable { setCollapsed(true) }
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             )
+            BarMic(onVoiceDown, onVoiceUp)
         }
         state.voiceStatus?.let { text ->
             Text(text, color = RemoPadColors.warn, fontSize = 11.sp, maxLines = 3)
@@ -437,6 +446,15 @@ internal fun FloatingBar(
             }
         }
     }
+}
+
+@Composable
+private fun BarMic(
+    onVoiceDown: (() -> Unit)?,
+    onVoiceUp: (() -> Unit)?,
+) {
+    if (onVoiceDown == null || onVoiceUp == null) return
+    HoldToTalk(onDown = onVoiceDown, onUp = onVoiceUp)
 }
 
 @Composable
