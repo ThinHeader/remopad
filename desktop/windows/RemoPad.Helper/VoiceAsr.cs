@@ -28,6 +28,7 @@ sealed class VoskSpeechAsr : IVoiceAsr
     string _committed = "";
     string _partial = "";
     string _lastPartialLog = "";
+    bool _loggedClean;
 
     public VoskSpeechAsr(Action<string> log)
     {
@@ -107,6 +108,7 @@ sealed class VoskSpeechAsr : IVoiceAsr
             _committed = "";
             _partial = "";
             _lastPartialLog = "";
+            _loggedClean = false;
         }
         _log("voice start");
     }
@@ -125,10 +127,12 @@ sealed class VoskSpeechAsr : IVoiceAsr
             var zhDone = _zhRec != null && _zhRec.AcceptWaveform(pcm, pcm.Length);
             var enDone = _enRec != null && _enRec.AcceptWaveform(pcm, pcm.Length);
 
-            var zhText = _zhRec == null ? "" : zhDone ? ReadText(_zhRec.Result()) : ReadPartial(_zhRec.PartialResult());
-            var enText = _enRec == null ? "" : enDone ? ReadText(_enRec.Result()) : ReadPartial(_enRec.PartialResult());
-            var lang = PickLang(zhText, enText);
-            var text = lang == "en-US" ? enText : zhText;
+            var zhRaw = _zhRec == null ? "" : zhDone ? ReadText(_zhRec.Result()) : ReadPartial(_zhRec.PartialResult());
+            var enRaw = _enRec == null ? "" : enDone ? ReadText(_enRec.Result()) : ReadPartial(_enRec.PartialResult());
+            var lang = PickLang(zhRaw, enRaw);
+            var raw = lang == "en-US" ? enRaw : zhRaw;
+            var text = NormalizeAsrText(raw);
+            LogCleanOnce(raw, text);
             var isFinal = lang == "en-US" ? enDone : zhDone;
 
             if (isFinal && !string.IsNullOrWhiteSpace(text))
@@ -175,7 +179,9 @@ sealed class VoskSpeechAsr : IVoiceAsr
             throw new InvalidOperationException("离线识别引擎未就绪");
 
         var leftoverLang = PickLang(leftoverZh, leftoverEn);
-        var leftover = leftoverLang == "en-US" ? leftoverEn : leftoverZh;
+        var leftoverRaw = leftoverLang == "en-US" ? leftoverEn : leftoverZh;
+        var leftover = NormalizeAsrText(leftoverRaw);
+        LogCleanOnce(leftoverRaw, leftover);
         if (!string.IsNullOrWhiteSpace(leftover))
             committed = Join(committed, leftover);
 
@@ -270,6 +276,39 @@ sealed class VoskSpeechAsr : IVoiceAsr
                 letters++;
         }
         return letters >= 2;
+    }
+
+    void LogCleanOnce(string raw, string cleaned)
+    {
+        if (_loggedClean || string.IsNullOrEmpty(raw) || raw == cleaned)
+            return;
+        _loggedClean = true;
+        _log($"vosk clean raw=`{raw}` => `{cleaned}`");
+    }
+
+    /// <summary>
+    /// Vosk Chinese models emit spaces between words; strip them for injection.
+    /// Pure English keeps spaces but collapses runs.
+    /// </summary>
+    static string NormalizeAsrText(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return text;
+        if (HasCjk(text))
+        {
+            var chars = new char[text.Length];
+            var n = 0;
+            foreach (var ch in text)
+            {
+                if (ch == ' ' || ch == '\u3000' || ch == '\t' || ch == '\r' || ch == '\n')
+                    continue;
+                chars[n++] = ch;
+            }
+            return new string(chars, 0, n);
+        }
+
+        var parts = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 0 ? "" : string.Join(' ', parts);
     }
 
     static bool HasCjk(string text)
