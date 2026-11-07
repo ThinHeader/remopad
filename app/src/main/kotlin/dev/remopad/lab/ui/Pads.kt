@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.painterResource
+import dev.remopad.lab.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,10 +65,14 @@ internal fun RemotePad(
             RemoteButton(HidKey.POWER, label = "电源", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
             RemoteButton(HidKey.VOLUME_UP, label = "音量 +", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
         }
-        RemoteButton(HidKey.VOICE, label = "按住说话", modifier = Modifier.fillMaxWidth().height(54.dp), onDown = onDown, onUp = onUp)
+        HoldToTalk(
+            onDown = { onDown(HidKey.VOICE) },
+            onUp = { onUp(HidKey.VOICE) },
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             RemoteButton(HidKey.DELETE, label = "删除", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
             RemoteButton(HidKey.ENTER, label = "回车", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
+            RemoteButton(HidKey.SPACE, label = "空格", modifier = Modifier.weight(1f), onDown = onDown, onUp = onUp)
         }
     }
 }
@@ -149,12 +156,8 @@ private fun RemoteButton(
     onUp: (HidKey) -> Unit,
     dashed: Boolean = false,
 ) {
-    val background = if (key == HidKey.VOICE) RemoPadColors.voiceSurface else RemoPadColors.key
-    val content = when (key) {
-        HidKey.POWER -> RemoPadColors.power
-        HidKey.VOICE -> Color(0xFFCBB8FF)
-        else -> RemoPadColors.ink
-    }
+    val background = RemoPadColors.key
+    val content = if (key == HidKey.POWER) RemoPadColors.power else RemoPadColors.ink
     KeyCap(
         label = label,
         spoken = key.spoken,
@@ -267,17 +270,22 @@ internal fun HoldToTalk(
 ) {
     var pressed by remember { mutableStateOf(false) }
     val onSwipe = LocalModeSwipe.current
-    Text(
-        text = "按住说话",
-        color = Color(0xFFCBB8FF),
-        fontSize = 13.sp,
-        fontWeight = FontWeight.SemiBold,
-        textAlign = TextAlign.Center,
+    val shape = RoundedCornerShape(12.dp)
+    val ink = if (pressed) Color.White else Color(0xFFCBB8FF)
+    Column(
         modifier = modifier
-            .fillMaxWidth()
-            .height(36.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (pressed) RemoPadColors.keyPressed else RemoPadColors.voiceSurface)
+            .size(width = 52.dp, height = 44.dp)
+            .clip(shape)
+            .background(if (pressed) RemoPadColors.voice else RemoPadColors.voiceSurface)
+            .semantics {
+                role = Role.Button
+                contentDescription = "按住说话"
+                onClick {
+                    onDown()
+                    onUp()
+                    true
+                }
+            }
             .pointerInput(onSwipe) {
                 val threshold = 72.dp.toPx()
                 awaitEachGesture {
@@ -306,7 +314,23 @@ internal fun HoldToTalk(
                         onUp()
                     }
                 }
-            }
-            .padding(vertical = 8.dp),
-    )
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_mic),
+            contentDescription = null,
+            tint = ink,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            text = "说话",
+            color = ink,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+        )
+    }
 }

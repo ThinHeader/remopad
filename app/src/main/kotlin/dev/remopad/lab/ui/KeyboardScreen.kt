@@ -70,14 +70,16 @@ internal fun KeyboardScreen(
             onConnectClick = onConnectClick,
             onRefreshDiscoverable = onRefreshDiscoverable,
             onReleaseRetry = onReleaseRetry,
-            onVoiceDown = onVoiceDown,
-            onVoiceUp = onVoiceUp,
             onPickLink = link.onPickLink,
             onSpp = link.onSpp,
             onTcp = link.onTcp,
             onDropCompanion = link.onDropCompanion,
         )
-        HoldToTalk(onDown = onVoiceDown, onUp = onVoiceUp)
+        HoldToTalk(
+            onDown = onVoiceDown,
+            onUp = onVoiceUp,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
         if (LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
             Text("请横持手机", color = RemoPadColors.ok, fontSize = 11.sp)
         }

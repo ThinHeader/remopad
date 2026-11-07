@@ -142,6 +142,14 @@ enum class HidKey(
         "Enter",
         "Keyboard Return (ENTER)",
     ),
+    SPACE(
+        UsagePage.KEYBOARD,
+        HidUsage.KEYBOARD_SPACE,
+        MappingConfidence.PUBLISHED,
+        "空格",
+        "Space",
+        "Keyboard Spacebar",
+    ),
 }
 
 enum class BackKeyStrategy {
