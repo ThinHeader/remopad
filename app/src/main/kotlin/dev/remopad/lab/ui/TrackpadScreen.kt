@@ -116,42 +116,25 @@ private fun TrackSurface(
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val onSwipe = LocalModeSwipe.current
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .background(RemoPadColors.slab)
             .border(1.dp, RemoPadColors.line, RoundedCornerShape(16.dp))
-            .pointerInput(onSwipe) {
+            .pointerInput(Unit) {
                 var accX = 0f
                 var accY = 0f
                 var accScroll = 0f
-                val threshold = 72.dp.toPx()
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     var past = down.position
                     var scrollY = down.position.y
                     var travel = 0f
-                    var totalX = 0f
-                    var totalY = 0f
-                    var paging = false
                     var twoFinger = false
                     while (true) {
                         val event = awaitPointerEvent()
                         val pointers = event.changes.filter { it.pressed }
                         if (pointers.isEmpty()) break
-                        if (!paging && pointers.size == 1) {
-                            val dx = pointers[0].position.x - down.position.x
-                            val dy = pointers[0].position.y - down.position.y
-                            totalX = dx
-                            totalY = dy
-                            val delta = swipeDelta(totalX, totalY, threshold)
-                            if (delta != null) {
-                                paging = true
-                                onSwipe(delta)
-                            }
-                        }
-                        if (paging) break
                         if (pointers.size >= 2) {
                             twoFinger = true
                             val y = pointers.sumOf { it.position.y.toDouble() }.toFloat() / pointers.size

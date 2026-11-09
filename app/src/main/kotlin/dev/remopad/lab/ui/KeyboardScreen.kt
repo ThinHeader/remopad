@@ -143,33 +143,21 @@ private fun TklCap(
     onModifierUp: (Int, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val onSwipe = LocalModeSwipe.current
     BoxWithConstraints(
         modifier = modifier
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp))
             .background(if (key.isModifier) RemoPadColors.slab else RemoPadColors.key)
             .border(1.dp, RemoPadColors.line, androidx.compose.foundation.shape.RoundedCornerShape(5.dp))
-            .pointerInput(key.spoken, onSwipe) {
-                val threshold = 72.dp.toPx()
+            .pointerInput(key.spoken) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     if (key.isModifier) onModifierDown(key.modifierMask, key.spoken)
                     else onUsageDown(key.usage, key.spoken)
-                    val origin = down.position
                     try {
                         while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id }
                             if (change == null || !change.pressed) break
-                            val delta = swipeDelta(
-                                change.position.x - origin.x,
-                                change.position.y - origin.y,
-                                threshold,
-                            )
-                            if (delta != null) {
-                                onSwipe(delta)
-                                break
-                            }
                             change.consume()
                         }
                     } finally {

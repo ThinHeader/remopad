@@ -16,8 +16,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,11 +28,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +48,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.launch
 import dev.remopad.hid.HidKey
 import dev.remopad.hid.HidMode
 import dev.remopad.lab.LabPermissions
@@ -200,23 +194,8 @@ private fun LabApp(model: RemoteViewModel) {
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }
         }
-        val modes = listOf(HidMode.REMOTE, HidMode.KEYBOARD, HidMode.TRACKPAD)
-        val pagerState = rememberPagerState(
-            initialPage = modes.indexOf(state.mode).coerceAtLeast(0),
-        ) { modes.size }
-        val scope = rememberCoroutineScope()
-        LaunchedEffect(pagerState) {
-            snapshotFlow { pagerState.settledPage }.collect { page ->
-                val target = modes[page]
-                if (target != session.state.value.mode) session.setMode(target)
-            }
-        }
-        LaunchedEffect(state.mode) {
-            val page = modes.indexOf(state.mode)
-            if (page >= 0 && pagerState.currentPage != page && !pagerState.isScrollInProgress) {
-                pagerState.scrollToPage(page)
-            }
-        }
+        // Mode changes only from the chips and toolbar. A horizontal drag is a
+        // key hold or a trackpad move, never a page change.
         val discoverable = { session.requestDiscoverable() }
         val connectClick = {
             when {
@@ -229,82 +208,69 @@ private fun LabApp(model: RemoteViewModel) {
                 state.registration == dev.remopad.lab.hid.RegistrationState.REGISTERED -> discoverable()
             }
         }
-        CompositionLocalProvider(
-            LocalModeSwipe provides { delta ->
-                val next = (pagerState.currentPage + delta).coerceIn(0, modes.lastIndex)
-                if (next != pagerState.currentPage) {
-                    scope.launch { pagerState.animateScrollToPage(next) }
-                }
-            },
-        ) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.padding(padding).fillMaxSize(),
-            ) { page ->
-                when (modes[page]) {
-                    HidMode.TRACKPAD -> TrackpadScreen(
-                        state = state,
-                        onMode = session::setMode,
-                        onScene = session::setScene,
-                        onConnectClick = connectClick,
-                        onMove = session::mouseMove,
-                        onScroll = session::mouseScroll,
-                        onButton = session::mouseButton,
-                        onRefreshDiscoverable = discoverable,
-                        onReleaseRetry = session::releaseAndRetry,
-                        onVoiceDown = voiceDown,
-                        onVoiceUp = voiceUp,
-                        link = linkCallbacks,
-                        modifier = Modifier.fillMaxSize(),
+        val pageModifier = Modifier.padding(padding).fillMaxSize()
+        when (state.mode) {
+            HidMode.TRACKPAD -> TrackpadScreen(
+                state = state,
+                onMode = session::setMode,
+                onScene = session::setScene,
+                onConnectClick = connectClick,
+                onMove = session::mouseMove,
+                onScroll = session::mouseScroll,
+                onButton = session::mouseButton,
+                onRefreshDiscoverable = discoverable,
+                onReleaseRetry = session::releaseAndRetry,
+                onVoiceDown = voiceDown,
+                onVoiceUp = voiceUp,
+                link = linkCallbacks,
+                modifier = pageModifier,
+            )
+            HidMode.KEYBOARD -> KeyboardScreen(
+                state = state,
+                onMode = session::setMode,
+                onScene = session::setScene,
+                onConnectClick = connectClick,
+                onUsageDown = session::keyboardDown,
+                onUsageUp = session::keyboardUp,
+                onModifierDown = session::modifierDown,
+                onModifierUp = session::modifierUp,
+                onVoiceDown = voiceDown,
+                onVoiceUp = voiceUp,
+                onRefreshDiscoverable = discoverable,
+                onReleaseRetry = session::releaseAndRetry,
+                link = linkCallbacks,
+                modifier = pageModifier,
+            )
+            HidMode.REMOTE -> LabScreen(
+                modifier = pageModifier,
+                state = state,
+                notificationsGranted = LabPermissions.hasNotifications(activity),
+                scanGranted = LabPermissions.hasScan(activity),
+                discoverableNote = discoverableNote,
+                onMode = session::setMode,
+                onDiscoverable = discoverable,
+                onEnableBluetooth = {
+                    @Suppress("DEPRECATION")
+                    enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+                },
+                onConnect = session::connect,
+                onDisconnect = session::disconnect,
+                onKeyDown = { key ->
+                    if (key == HidKey.VOICE) voiceDown() else session.keyDown(key)
+                },
+                onKeyUp = { key ->
+                    if (key == HidKey.VOICE) voiceUp() else session.keyUp(key)
+                },
+                onScene = session::setScene,
+                onRetry = session::releaseAndRetry,
+                link = linkCallbacks,
+                onStop = {
+                    activity.startService(
+                        Intent(activity, dev.remopad.lab.hid.HidForegroundService::class.java)
+                            .setAction(dev.remopad.lab.hid.HidForegroundService.ACTION_STOP),
                     )
-                    HidMode.KEYBOARD -> KeyboardScreen(
-                        state = state,
-                        onMode = session::setMode,
-                        onScene = session::setScene,
-                        onConnectClick = connectClick,
-                        onUsageDown = session::keyboardDown,
-                        onUsageUp = session::keyboardUp,
-                        onModifierDown = session::modifierDown,
-                        onModifierUp = session::modifierUp,
-                        onVoiceDown = voiceDown,
-                        onVoiceUp = voiceUp,
-                        onRefreshDiscoverable = discoverable,
-                        onReleaseRetry = session::releaseAndRetry,
-                        link = linkCallbacks,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    HidMode.REMOTE -> LabScreen(
-                        modifier = Modifier.fillMaxSize(),
-                        state = state,
-                        notificationsGranted = LabPermissions.hasNotifications(activity),
-                        scanGranted = LabPermissions.hasScan(activity),
-                        discoverableNote = discoverableNote,
-                        onMode = session::setMode,
-                        onDiscoverable = discoverable,
-                        onEnableBluetooth = {
-                            @Suppress("DEPRECATION")
-                            enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
-                        },
-                        onConnect = session::connect,
-                        onDisconnect = session::disconnect,
-                        onKeyDown = { key ->
-                            if (key == HidKey.VOICE) voiceDown() else session.keyDown(key)
-                        },
-                        onKeyUp = { key ->
-                            if (key == HidKey.VOICE) voiceUp() else session.keyUp(key)
-                        },
-                        onScene = session::setScene,
-                        onRetry = session::releaseAndRetry,
-                        link = linkCallbacks,
-                        onStop = {
-                            activity.startService(
-                                Intent(activity, dev.remopad.lab.hid.HidForegroundService::class.java)
-                                    .setAction(dev.remopad.lab.hid.HidForegroundService.ACTION_STOP),
-                            )
-                        },
-                    )
-                }
-            }
+                },
+            )
         }
     }
 }

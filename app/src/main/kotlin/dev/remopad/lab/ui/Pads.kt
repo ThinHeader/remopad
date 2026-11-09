@@ -191,7 +191,6 @@ internal fun KeyCap(
     labelSize: androidx.compose.ui.unit.TextUnit = if (label.length > 3) 11.sp else 16.sp,
 ) {
     var pressed by remember { mutableStateOf(false) }
-    val onSwipe = LocalModeSwipe.current
     val fill = if (pressed) RemoPadColors.keyPressed else background
     Box(
         modifier = modifier
@@ -213,27 +212,16 @@ internal fun KeyCap(
                     true
                 }
             }
-            .pointerInput(spoken, onSwipe) {
-                val threshold = 72.dp.toPx()
+            .pointerInput(spoken) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     pressed = true
                     onDown()
-                    val origin = down.position
                     try {
                         while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id }
                             if (change == null || !change.pressed) break
-                            val delta = swipeDelta(
-                                change.position.x - origin.x,
-                                change.position.y - origin.y,
-                                threshold,
-                            )
-                            if (delta != null) {
-                                onSwipe(delta)
-                                break
-                            }
                             change.consume()
                         }
                     } finally {
@@ -272,7 +260,6 @@ internal fun HoldToTalk(
     modifier: Modifier = Modifier,
 ) {
     var pressed by remember { mutableStateOf(false) }
-    val onSwipe = LocalModeSwipe.current
     val shape = RoundedCornerShape(12.dp)
     val ink = if (pressed) Color.White else Color(0xFFCBB8FF)
     Column(
@@ -289,27 +276,16 @@ internal fun HoldToTalk(
                     true
                 }
             }
-            .pointerInput(onSwipe) {
-                val threshold = 72.dp.toPx()
+            .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     pressed = true
                     onDown()
-                    val origin = down.position
                     try {
                         while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id }
                             if (change == null || !change.pressed) break
-                            val delta = swipeDelta(
-                                change.position.x - origin.x,
-                                change.position.y - origin.y,
-                                threshold,
-                            )
-                            if (delta != null) {
-                                onSwipe(delta)
-                                break
-                            }
                             change.consume()
                         }
                     } finally {
