@@ -41,3 +41,15 @@ dotnet publish RemoPad.Helper\RemoPad.Helper.csproj -c Release -r win-x64 --self
 | [docs/companion-architecture.md](docs/companion-architecture.md) | Companion 架构 |
 | [docs/android-lab.md](docs/android-lab.md) | HID 实验说明与配对步骤 |
 | [prototype/](prototype/) | 早期 UI 原型（无真实连接） |
+
+---
+
+## 打赏
+
+如果这个项目帮到了你，欢迎请作者喝杯咖啡：
+
+<p align="center"><img src="docs/donate.jpg" alt="微信打赏码" width="280"></p>
+
+## 许可协议
+
+源码公开，禁止商业使用：[CC BY-NC-SA 4.0](LICENSE)（署名-非商业性使用-相同方式共享）。如需商业授权请提 Issue 联系。
